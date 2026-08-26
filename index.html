@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora FAL - Equipo Marconi</title>
+  <style>
+    :root {
+      --balanz-navy: #0A192F;
+      --balanz-navy-light: #172A45;
+      --balanz-blue: #0077C8;
+      --balanz-cyan: #00A3E0;
+      --balanz-light-cyan: #E6F4FA;
+      --balanz-gray-bg: #F4F6F9;
+      --balanz-gray-card: #FFFFFF;
+      --balanz-gray-border: #E2E8F0;
+      --balanz-gray-text: #64748B;
+      --balanz-dark-text: #0F172A;
+      --balanz-white: #FFFFFF;
+      --success-green: #10B981;
+      --danger-red: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--balanz-gray-bg);
+      color: var(--balanz-dark-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--balanz-navy) 0%, var(--balanz-navy-light) 100%);
+      color: var(--balanz-white);
+      padding: 1.5rem 1rem;
+      border-bottom: 4px solid var(--balanz-cyan);
+      box-shadow: 0 4px 12px rgba(10, 25, 47, 0.15);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-title span.badge {
+      background-color: var(--balanz-cyan);
+      color: var(--balanz-navy);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      color: #94A3B8;
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+    }
+
+    .tag-team {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--balanz-cyan);
+      border: 1px solid rgba(0, 163, 224, 0.4);
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      background: rgba(0, 163, 224, 0.08);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      flex-grow: 1;
+      width: 100%;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--balanz-gray-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--balanz-gray-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--balanz-navy);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--balanz-gray-bg);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--balanz-navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .prefix, .input-wrapper .suffix {
+      position: absolute;
+      color: var(--balanz-gray-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .input-wrapper .prefix { left: 0.85rem; }
+    .input-wrapper .suffix { right: 0.85rem; }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--balanz-gray-border);
+      border-radius: 8px;
+      background-color: var(--balanz-white);
+      color: var(--balanz-dark-text);
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .form-control.has-prefix { padding-left: 2rem; }
+    .form-control.has-suffix { padding-right: 2.2rem; }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--balanz-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.15);
+    }
+
+    .select-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem;
+      padding-right: 2.2rem;
+      cursor: pointer;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background: var(--balanz-white);
+      border: 1px solid var(--balanz-gray-border);
+      padding: 1.1rem 1rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--balanz-blue);
+    }
+
+    .metric-card.status-card {
+      border-left: 4px solid var(--balanz-cyan);
+    }
+
+    .metric-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--balanz-gray-text);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .metric-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--balanz-navy);
+      letter-spacing: -0.5px;
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      margin-top: 0.2rem;
+      font-weight: 500;
+    }
+
+    .text-success { color: var(--success-green); }
+    .text-danger { color: var(--danger-red); }
+
+    /* Table styles */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--balanz-gray-border);
+      margin-top: 1rem;
+      background: var(--balanz-white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: var(--balanz-navy);
+      color: var(--balanz-white);
+      padding: 0.75rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    td {
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--balanz-gray-border);
+      color: var(--balanz-dark-text);
+    }
+
+    tr:nth-child(even) td {
+      background-color: #F8FAFC;
+    }
+
+    tr:hover td {
+      background-color: var(--balanz-light-cyan);
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-acumula {
+      background-color: #DEF7EC;
+      color: #03543F;
+    }
+
+    .badge-deficit {
+      background-color: #FDE8E8;
+      color: #9B1C1C;
+    }
+
+    /* Explanation Box */
+    .analysis-banner {
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .analysis-banner.positive {
+      background-color: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+    }
+
+    .analysis-banner.negative {
+      background-color: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    .analysis-banner .icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .analysis-banner h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .analysis-banner p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    /* Disclaimer Footer */
+    footer {
+      background: var(--balanz-white);
+      border-top: 1px solid var(--balanz-gray-border);
+      padding: 1.5rem 1rem;
+      margin-top: auto;
+    }
+
+    .disclaimer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      font-size: 0.72rem;
+      color: var(--balanz-gray-text);
+      line-height: 1.5;
+    }
+
+    .disclaimer-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--balanz-navy);
+      margin-bottom: 0.35rem;
+      display: block;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 600px) {
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .metric-value {
+        font-size: 1.15rem;
+      }
+      .card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div>
+        <div class="brand-title">
+          Calculadora FAL
+          <span class="badge">Simulador Dinámico</span>
+        </div>
+        <div class="subtitle">Fondo de Asistencia Laboral - Proyección Financiera y de Cobertura</div>
+      </div>
+      <div class="tag-team">
+        Equipo Marconi
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-container">
+      
+      <!-- Panel de Inputs -->
+      <section class="card">
+        <h2 class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
+          Parámetros de la Empresa
+        </h2>
+
+        <div class="form-group">
+          <label for="tipoEmpresa">Segmento de Empresa (Alícuota)</label>
+          <select id="tipoEmpresa" class="form-control select-control" onchange="calcularFAL()">
+            <option value="0.025" selected>Micro y PyME (2,5%)</option>
+            <option value="0.010">Gran Empresa (1,0%)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cantEmpleados">Cantidad de Empleados en Nómina</label>
+          <div class="input-wrapper">
+            <input type="number" id="cantEmpleados" class="form-control" value="25" min="1" max="10000" oninput="calcularFAL()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sueldoPromedio">Sueldo Bruto Promedio Mensual ($)</label>
+          <div class="input-wrapper">
+            <span class="prefix">$</span>
+            <input type="number" id="sueldoPromedio" class="form-control has-prefix" value="2500000" step="50000" oninput="calcularFAL()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="despidosAnuales">Desvinculaciones Promedio por Año</label>
+          <div class="input-wrapper">
+            <input type="number" id="despidosAnuales" class="form-control" value="1" min="0" max="100" step="1" oninput="calcularFAL()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="antiguedadPromedio">Antigüedad Promedio del Desvinculado (Años)</label>
+          <div class="input-wrapper">
+            <input type="number" id="antiguedadPromedio" class="form-control has-suffix" value="3" min="1" max="40" step="1" oninput="calcularFAL()">
+            <span class="suffix">años</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tasaRendimiento">Rendimiento Anual Estimado del FCI FAL</label>
+          <div class="input-wrapper">
+            <input type="number" id="tasaRendimiento" class="form-control has-suffix" value="25" min="0" max="300" step="1" oninput="calcularFAL()">
+            <span class="suffix">% TNA</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tasaInflacion">Ajuste Salarial Anual Proyectado</label>
+          <div class="input-wrapper">
+            <input type="number" id="tasaInflacion" class="form-control has-suffix" value="25" min="0" max="300" step="1" oninput="calcularFAL()">
+            <span class="suffix">% Anual</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Resultados -->
+      <section class="card">
+        <h2 class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Diagnóstico y Evolución a 5 Años
+        </h2>
+
+        <div id="analysisBanner" class="analysis-banner positive">
+          <div class="icon" id="bannerIcon">✓</div>
+          <div>
+            <h4 id="bannerTitle">La empresa genera acumulación de capital en el FAL</h4>
+            <p id="bannerDesc">El flujo anual de aportes más los rendimientos del fondo supera los costos por desvinculaciones estimadas.</p>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="metric-card">
+            <div class="metric-title">Aporte Anual (Año 1)</div>
+            <div class="metric-value" id="resAporteAnual">$0</div>
+            <div class="metric-sub" id="resAporteMensual">$0 / mes</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Indemnizaciones (Año 1)</div>
+            <div class="metric-value" id="resIndemnizacionAnual">$0</div>
+            <div class="metric-sub" id="resTurnoverRate">Rotación: 0%</div>
+          </div>
+          <div class="metric-card status-card">
+            <div class="metric-title">Saldo Proyectado (Año 5)</div>
+            <div class="metric-value" id="resSaldoFinal">$0</div>
+            <div class="metric-sub text-success" id="resEstadoFinal">Fondo Superavitario</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 0.95rem; color: var(--balanz-navy); margin-top: 1rem; font-weight: 700;">Proyección Anual Detallada</h3>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Masa Salarial Anual</th>
+                <th>Aportes FAL</th>
+                <th>Indemnizaciones</th>
+                <th>Rendimiento FCI</th>
+                <th>Saldo Acumulado</th>
+                <th style="text-align:center;">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaResultados">
+              <!-- Renderizado dinámico con JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="disclaimer-container">
+      <span class="disclaimer-title">Aviso Legal y Disclaimer</span>
+      Este simulador ha sido desarrollado exclusivamente con fines ilustrativos, didácticos y orientativos para el análisis preliminar de flujos vinculados al Fondo de Asistencia Laboral (FAL). Los resultados proyectados surgen de modelos matemáticos simplificados y no representan asesoramiento legal, contable, tributario ni financiero formal, ni una garantía de rentabilidad futura de los vehículos de inversión involucrados. Las rentabilidades pasadas o estimadas de los Fondos Comunes de Inversión no aseguran rendimientos futuros. La situación particular de cada nómina y la liquidación final indemnizatoria dependerá de las leyes laborales aplicables (Ley de Contrato de Trabajo N° 20.744 y complementarias o estatutos específicos), convenios colectivos y normativas emanadas de ARCA y la Comisión Nacional de Valores (CNV).
+    </div>
+  </footer>
+
+  <script>
+    function formatMoney(num) {
+      return '$ ' + Math.round(num).toLocaleString('es-AR');
+    }
+
+    function calcularFAL() {
+      const alicuota = parseFloat(document.getElementById('tipoEmpresa').value) || 0.025;
+      const cantEmpleados = parseInt(document.getElementById('cantEmpleados').value) || 1;
+      const sueldoPromedio = parseFloat(document.getElementById('sueldoPromedio').value) || 0;
+      const despidosAnuales = parseFloat(document.getElementById('despidosAnuales').value) || 0;
+      const antiguedad = parseFloat(document.getElementById('antiguedadPromedio').value) || 1;
+      const tasaRendimiento = (parseFloat(document.getElementById('tasaRendimiento').value) || 0) / 100;
+      const tasaInflacion = (parseFloat(document.getElementById('tasaInflacion').value) || 0) / 100;
+
+      // Variables de proyección
+      let saldoAcumulado = 0;
+      let sueldoActual = sueldoPromedio;
+      let rowsHtml = '';
+      
+      let aporteAnio1 = 0;
+      let indemnizacionAnio1 = 0;
+
+      for (let anio = 1; anio <= 5; anio++) {
+        if (anio > 1) {
+          sueldoActual = sueldoActual * (1 + tasaInflacion);
+        }
+
+        // Masa salarial anual (13 sueldos incluyendo SAC)
+        const masaSalarialAnual = sueldoActual * cantEmpleados * 13;
+        const aporteAnual = masaSalarialAnual * alicuota;
+        
+        // Egresos por indemnización (Art 245 LCT: 1 mes de sueldo por año de antigüedad)
+        const indemnizacionTotal = despidosAnuales * (sueldoActual * antiguedad);
+
+        if (anio === 1) {
+          aporteAnio1 = aporteAnual;
+          indemnizacionAnio1 = indemnizacionTotal;
+        }
+
+        // Flujo operativo neto del año
+        const saldoMedio = saldoAcumulado + (aporteAnual / 2) - (indemnizacionTotal / 2);
+        const rendimientoGenerado = Math.max(0, saldoMedio) * tasaRendimiento;
+
+        saldoAcumulado = saldoAcumulado + aporteAnual - indemnizacionTotal + rendimientoGenerado;
+        
+        const esPositivo = saldoAcumulado >= 0;
+        const statusBadge = esPositivo 
+          ? '<span class="badge-status badge-acumula">Acumula</span>' 
+          : '<span class="badge-status badge-deficit">Déficit</span>';
+
+        rowsHtml += `
+          <tr>
+            <td style="font-weight:700;">Año ${anio}</td>
+            <td>${formatMoney(masaSalarialAnual)}</td>
+            <td style="color:var(--balanz-blue); font-weight:600;">+ ${formatMoney(aporteAnual)}</td>
+            <td style="color:var(--danger-red);">- ${formatMoney(indemnizacionTotal)}</td>
+            <td style="color:var(--success-green);">+ ${formatMoney(rendimientoGenerado)}</td>
+            <td style="font-weight:700; color:${esPositivo ? 'var(--balanz-navy)' : 'var(--danger-red)'};">
+              ${formatMoney(saldoAcumulado)}
+            </td>
+            <td style="text-align:center;">${statusBadge}</td>
+          </tr>
+        `;
+      }
+
+      // Actualización de KPIs año 1 y final
+      document.getElementById('resAporteAnual').innerText = formatMoney(aporteAnio1);
+      document.getElementById('resAporteMensual').innerText = formatMoney(aporteAnio1 / 12) + ' / mes';
+      document.getElementById('resIndemnizacionAnual').innerText = formatMoney(indemnizacionAnio1);
+      
+      const turnover = cantEmpleados > 0 ? ((despidosAnuales / cantEmpleados) * 100).toFixed(1) : '0';
+      document.getElementById('resTurnoverRate').innerText = `Rotación: ${turnover}% anual`;
+
+      document.getElementById('resSaldoFinal').innerText = formatMoney(saldoAcumulado);
+      
+      const banner = document.getElementById('analysisBanner');
+      const bannerIcon = document.getElementById('bannerIcon');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerDesc = document.getElementById('bannerDesc');
+      const resEstadoFinal = document.getElementById('resEstadoFinal');
+
+      if (saldoAcumulado >= 0) {
+        banner.className = 'analysis-banner positive';
+        bannerIcon.innerText = '✓';
+        bannerTitle.innerText = 'La empresa genera acumulación de capital en el FAL';
+        bannerDesc.innerText = `Con la tasa de rotación actual (${turnover}%), los aportes mensuales obligatorios y el rendimiento financiero cubren plenamente las contingencias proyectadas sin requerir aportes extraordinarios de caja.`;
+        resEstadoFinal.className = 'metric-sub text-success';
+        resEstadoFinal.innerText = 'Fondo Superavitario (+ Excedente)';
+      } else {
+        banner.className = 'analysis-banner negative';
+        bannerIcon.innerText = '⚠';
+        bannerTitle.innerText = 'La empresa registra un déficit en la cuenta FAL';
+        bannerDesc.innerText = `Las desvinculaciones anuales proyectadas superan el flujo aportado más los intereses. Al agotarse el saldo del fondo, la empresa deberá integrar la diferencia con capital propio para abonar las indemnizaciones.`;
+        resEstadoFinal.className = 'metric-sub text-danger';
+        resEstadoFinal.innerText = 'Déficit Estimado en Cuenta';
+      }
+
+      document.getElementById('tablaResultados').innerHTML = rowsHtml;
+    }
+
+    // Inicializar cálculo en carga
+    window.onload = calcularFAL;
+  </script>
+</body>
+</html>
